@@ -1,0 +1,83 @@
+DAX Queries used to create Measures-
+
+1) Entire Place = 
+CALCULATE(
+    COUNT(Listings[listing_id]),
+    Listings[room_type]="Entire place"
+)
+
+2) Hotel Room = 
+CALCULATE(
+    COUNT(Listings[listing_id]),
+    Listings[room_type]="Hotel room"
+)
+
+3) Private Room = 
+CALCULATE(
+    COUNT ( Listings[listing_id] ) ,
+    Listings[room_type]="Private room"
+)
+
+4) Shared Room = 
+CALCULATE(
+    COUNT(Listings[listing_id]),
+    Listings[room_type]="Shared room"
+)
+
+5) Total Listing = COUNT(Listings[listing_id])
+
+6) Superhost Listings = 
+CALCULATE(
+    COUNT(Listings[listing_id]),
+    Listings[host_is_superhost]="t"
+)
+
+7) City Rank = 
+RANKX(
+    ALL(Listings[city]),
+    [Total Listing],
+    ,
+    DESC
+)
+
+8) Cumulative Listings = 
+VAR CurrentRank=
+MAXX(
+    VALUES(Listings[city]),
+    [City Rank]
+)
+RETURN
+CALCULATE(
+    [Total Listing],
+    FILTER(
+        ALL(Listings[city]),
+        [City Rank]<=CurrentRank
+    )
+)
+
+9) Cumulative % = 
+DIVIDE(
+    [Cumulative Listings],
+    CALCULATE([Total Listing], ALL(Listings[city]))
+)
+
+10) Avg Price = 
+AVERAGE(Listings[price])
+
+11) Avg Rating = 
+AVERAGE(Listings[review_scores_rating])
+
+12) Accuracy = 
+AVERAGE(Listings[review_scores_accuracy])
+
+13) Cleanliness = 
+AVERAGE((Listings[review_scores_cleanliness]))
+
+14) Communication = 
+AVERAGE((Listings[review_scores_communication]))
+
+15) Location = 
+AVERAGE((Listings[review_scores_location]))
+
+16) Value = 
+AVERAGE(Listings[review_scores_value])
